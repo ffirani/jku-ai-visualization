@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "model": "openai/clip-vit-base-patch32",
+  "prompts": [
+    "a photo of a landbird.",
+    "a photo of a waterbird."
+  ],
+  "representation_per_group": 50,
+  "attribution_per_group": 8,
+  "text_font_size": 18,
+  "text_band_height": 30,
+  "ig_steps": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "attribution_target": "corrected true-class logit minus other logit",
+  "reference": "Gaussian blur radius 12",
+  "occlusion_patch_size": 32,
+  "attention_implementation": "eager",
+  "dtype": "float32",
+  "code_version": 2
+}

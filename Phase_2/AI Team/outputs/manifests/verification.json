@@ -1,0 +1,22 @@
+{
+  "notebook": "phase2_ai_pair.ipynb",
+  "executed_code_cells": 8,
+  "embedded_figures": 7,
+  "saved_errors": 0,
+  "test_images": 5794,
+  "representation_images": 200,
+  "paired_parents": 32,
+  "attribution_maps": 128,
+  "completeness_passes": 128,
+  "patch_interventions": 6272,
+  "download_free_unit_tests_passed": 4,
+  "fresh_kernel_cached_execution_seconds": 16.3,
+  "remaining": "human review, independent human-only Phase II findings, final cross-phase comparison/reflection",
+  "source_sha256": {
+    "phase2\\analysis.py": "5ab5350c59ab7e9389860bd8241e05bdf801904c81bc0123603d75fa9527045f",
+    "phase2\\figures.py": "1de3396348e94dee6a998821e001d9e2e032a96cf17a0227428b39d51022fc1e",
+    "run_notebook.py": "84358507edf86ea43a9ad3cbd4f9b80400c880060e3d09de8c986ede434228b5",
+    "run_validation_pilot.py": "f1c30f3de106eb567fecdcb9ccf4aff747679d22a4dffec8ef5e9b1e83e68806"
+  },
+  "notebook_code_sha256": "95bc339efaeb3d9293b1200eb0cd199181ede889d109f80ca95450477c184249"
+}

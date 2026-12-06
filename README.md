@@ -21,7 +21,7 @@
 | [`Phase_1/Manual Team/`](Phase_1/Manual%20Team/) | human-only pair: `Analysis.ipynb` (baseline, background bias, typographic attacks), `typographic_attack_results.csv`, `environment.yml` |
 | [`Phase_1/AI Team/`](Phase_1/AI%20Team/) | AI-aided pair: `phase1_ai_pair.ipynb`, `aivis/` helper package, figures and interactive `outputs/explorer.html`; setup and run steps in its [readme](Phase_1/AI%20Team/readme.md) |
 | [`Phase_1/Presentation/`](Phase_1/Presentation/) | progress-video slides and narration script (both pairs) |
-| [`Phase_2/`](Phase_2/) | Phase II (pairs switched) |
+| [`Phase_2/`](Phase_2/) | Phase II (pairs switched); [AI pair investigation notebook](Phase_2/AI%20Team/phase2_ai_pair.ipynb) and [instructions](Phase_2/AI%20Team/readme.md) |
 | [`ai-interactions/`](ai-interactions/) | GenAI interaction record, one file per step (prompts, accepted / rejected suggestions, why) |
 | [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md) | reflection on GenAI use in Phase I |
 | `team-info.json`, `workload.json` | team and workload |

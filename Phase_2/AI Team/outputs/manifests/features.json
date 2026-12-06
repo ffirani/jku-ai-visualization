@@ -1,0 +1,14 @@
+{
+  "pooled_shape": [
+    5794,
+    768
+  ],
+  "projected_shape": [
+    5794,
+    512
+  ],
+  "pooled": "vision_model.pooler_output: final CLS after post-layer normalization",
+  "projected": "visual_projection(pooled), L2 normalized",
+  "cache_file": "D:\\University\\AI and Visualization\\UE\\src\\.cache\\phase2\\4408a4f76c63bbd9\\baseline_18f00e6ea407.npz",
+  "data_hash": "18f00e6ea407"
+}

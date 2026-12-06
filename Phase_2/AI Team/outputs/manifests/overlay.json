@@ -1,0 +1,19 @@
+{
+  "font": "C:\\Windows\\Fonts\\arial.ttf",
+  "font_sha256": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404",
+  "font_size": 18,
+  "band": [
+    0,
+    194,
+    224,
+    224
+  ],
+  "position": [
+    112,
+    209
+  ],
+  "anchor": "mm",
+  "text_fill": "black",
+  "band_fill": "white",
+  "region": "full overlay band (including whitespace), not glyph-only mask"
+}

@@ -1,0 +1,9 @@
+label_policy,group,n,accuracy
+label_original,landbird / land,2255,0.8762749445676274
+label_original,landbird / water,2255,0.45099778270509977
+label_original,waterbird / land,642,0.7492211838006231
+label_original,waterbird / water,642,0.9595015576323987
+label_corrected,landbird / land,2298,0.8759791122715405
+label_corrected,landbird / water,2302,0.45091225021720244
+label_corrected,waterbird / land,599,0.7929883138564274
+label_corrected,waterbird / water,595,0.9915966386554622

@@ -1,0 +1,9 @@
+attribute,neighbor_agreement,null_mean,permutation_p
+label_corrected,0.693,0.497917,0.000999000999000999
+place,0.7565,0.496778,0.000999000999000999
+2D_10NN_preservation,0.203,0.05025125628140704,
+PCA_explained_variance_2D,0.1250687837600708,,
+label_corrected_k5,0.716,,
+place_k5,0.758,,
+label_corrected_k20,0.65875,,
+place_k20,0.73325,,

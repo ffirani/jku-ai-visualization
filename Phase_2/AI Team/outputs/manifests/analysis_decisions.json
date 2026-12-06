@@ -1,0 +1,16 @@
+{
+  "development_split": "validation",
+  "development_sample": "one seeded image per corrected bird/background subgroup",
+  "reference_choice": "Gaussian blur radius 12; uniform gray showed poor numerical completeness in development",
+  "minimum_integration_nodes": 256,
+  "adaptive_nodes": [
+    256,
+    512,
+    1024
+  ],
+  "completeness_tolerance": "0.05 + 0.01 * abs(margin - reference_margin)",
+  "test_samples": "50 per subgroup for representation; nested eight per subgroup for detailed interventions; selected before results",
+  "foreground_masks": "not available; no quantitative bird/background attribution claims",
+  "inference": "frozen pretrained model, float32, eager attention, TF32 disabled",
+  "human_only_phase2_comparison": "awaiting independently produced results"
+}

@@ -11,7 +11,7 @@ Parimala Sabau (k52104490) and Farshid Famil Irani (k12518385).
 - A fixed 200-image balanced representation sample, with a nested 32-parent sample for controlled text edits, integrated gradients and equal-area patch interventions.
 - Paired blank/correct/misleading/neutral text conditions; a validation-split numerical pilot; attribution completeness diagnostics; gray and blur patch controls; parent-image bootstrap intervals.
 
-The cached dataset has no verified bird masks. The analysis does not report bird/background attribution percentages. Its spatial region measurements concern the known overlay band. Independent human-only Phase II findings and final human reflection are still needed for a factual cross-pair comparison.
+The cached dataset has no bird masks. Section 9 segments the 32 parent images with `rembg` (U²-Net) and measures attribution and score sensitivity on the bird versus a shape-matched background region. The masks must be checked by eye before those results are used (see below). Independent human-only Phase II findings and final human reflection are still needed for a factual cross-pair comparison.
 
 ## Run locally
 
@@ -43,8 +43,12 @@ Set `AIVIS_PHASE2_CACHE` to relocate the cache. By default it is repository-root
 | `../../ai-interactions/phase2/` | Important prompts, implementation decisions, failures and checks |
 | External/configurable ignored cache | Model weights, embeddings and per-image attribution arrays |
 
+## Bird mask check (Section 9)
+
+The first run of Section 9 downloads the U²-Net weights (about 170 MB) into the phase cache, writes the masks to the cache and shows a contact sheet (`outputs/figures/fig8_bird_mask_sheet.png`). It also creates `outputs/tables/bird_mask_review.csv`. Look at every mask on the sheet and fill in `human_ok` (1 = the outline covers the bird and little else, 0 = reject) with a short `human_note` for rejections, then rerun the notebook. Until all rows are filled in, the notebook marks the Section 9 results as provisional. Masks are cached, so the rerun only repeats the inexpensive measurements.
+
 ## Verification and joint completion
 
-Run `python tests/test_analysis.py` in the analysis environment to check integrated-gradient mathematics on a known linear model, target-sign reversal, matched overlay controls, deterministic nested sampling and cosine distances. The actual-model checks and diagnostics appear in the report.
+Run `python tests/test_analysis.py` in the analysis environment to check integrated-gradient mathematics on a known linear model, target-sign reversal, matched overlay controls, deterministic nested sampling, cosine distances, the clean-mask rule and the shape-matched background controls. The actual-model checks and diagnostics appear in the report.
 
 Both participants should review the scientific interpretation and example selection. Add the human-only pair's actual Phase II results before writing a comparison; do not infer them from Phase I. The final cross-phase human reflection belongs at repository-root `ai_reflection_final.md` when ready, and any meaningful supplementary findings belong at repository-root `suppl.md`. Confirm presentation duration and submission details on Moodle.

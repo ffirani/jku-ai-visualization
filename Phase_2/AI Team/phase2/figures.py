@@ -109,6 +109,48 @@ def attribution_summary_figure(diagnostics):
     return save(fig,'fig6_attribution_summary')
 
 
+def mask_sheet_figure(sample,images,mask_table,masks):
+    # Contact sheet for the human mask check: every parent, mask outline in yellow.
+    status=mask_table.set_index('image_id')
+    fig,axes=plt.subplots(4,8,figsize=(16,8.6))
+    for ax,row in zip(axes.flat,sample.itertuples()):
+        ax.imshow(images[(row.image_id,'original')]);ax.contour(masks[row.image_id],levels=[.5],colors='yellow',linewidths=1)
+        s=status.loc[row.image_id]
+        ax.set_title(f'{row.image_id} | {row.group}\narea {s.mask_area:.0%}, {"clean" if s.mask_clean else "NOT clean"}',
+                     fontsize=7,color='black' if s.mask_used else '#bd4141');ax.axis('off')
+    fig.suptitle('Bird masks (rembg U2-Net) on the model canvas; red titles are excluded',fontsize=12)
+    return save(fig,'fig8_bird_mask_sheet')
+
+
+def bird_attribution_figure(bird_attr,interventions):
+    fig,axes=plt.subplots(1,3,figsize=(15,4))
+    original=bird_attr[(bird_attr.condition=='original')&bird_attr.completeness_pass]
+    for g in range(4):
+        part=original[original.group_id==g]
+        for correct,marker in [(True,'o'),(False,'x')]:
+            sub=part[part.correct==correct]
+            axes[0].scatter(g+np.linspace(-.15,.15,len(sub)),sub.bird_enrichment,
+                            marker=marker,color=COLORS[g],s=30)
+    axes[0].axhline(1,color='grey',ls='--');axes[0].set_xticks(range(4),['L / land','L / water','W / land','W / water'])
+    axes[0].set(title='Attribution on the bird (originals)',ylabel='Bird share of |attribution| / bird area share')
+    axes[0].scatter([],[],marker='o',color='grey',label='correct');axes[0].scatter([],[],marker='x',color='grey',label='wrong');axes[0].legend(fontsize=8)
+    pivot=bird_attr[bird_attr.completeness_pass].pivot(index='image_id',columns='condition',values='bird_mass_share')
+    groups=bird_attr.drop_duplicates('image_id').set_index('image_id').group_id
+    for image_id,r in pivot.dropna().iterrows():
+        axes[1].plot([0,1],[r.original,r.misleading_text],'-o',color=COLORS[groups[image_id]],alpha=.6,ms=3)
+    axes[1].set_xticks([0,1],['original','misleading text']);axes[1].set_xlim(-.3,1.3)
+    axes[1].set(title='Share of |attribution| on the bird',ylabel='Bird share of |attribution|')
+    per_parent=interventions[interventions.replacement=='blur'].groupby(['image_id','condition','region']).margin_drop.mean().unstack('region').reset_index()
+    for condition,col in [('original','#377eb8'),('misleading_text','#c05a40')]:
+        part=per_parent[per_parent.condition==condition]
+        axes[2].scatter(part.background,part.bird,color=col,s=20,alpha=.75,label=condition)
+    values=per_parent[['bird','background']].to_numpy();lo,hi=np.nanmin(values),np.nanmax(values)
+    axes[2].plot([lo,hi],[lo,hi],'--',color='grey')
+    axes[2].set(xlabel='Shape-matched background blurred: margin drop',ylabel='Bird blurred: margin drop',title='Blurring the bird vs. the same area of background')
+    axes[2].legend(fontsize=8)
+    return save(fig,'fig9_bird_attribution')
+
+
 def intervention_figure(patches):
     fig,axes=plt.subplots(1,3,figsize=(15,4))
     correlations=[]

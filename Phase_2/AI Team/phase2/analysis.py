@@ -20,6 +20,7 @@ TEAM = ROOT / 'Phase_2' / 'AI Team'
 OUT = TEAM / 'outputs'
 CACHE = Path(os.environ.get('AIVIS_PHASE2_CACHE', ROOT / '.cache' / 'phase2'))
 os.environ.setdefault('HF_HOME', str(CACHE / 'huggingface'))
+os.environ.setdefault('U2NET_HOME', str(CACHE / 'u2net'))
 PROMPTS = ['a photo of a landbird.', 'a photo of a waterbird.']
 FIX_SPECIES = {'Eastern_Towhee', 'Western_Meadowlark', 'Western_Wood_Pewee'}
 GROUPS = ['landbird / land', 'landbird / water', 'waterbird / land', 'waterbird / water']
@@ -385,6 +386,166 @@ def patch_validation(scorer,sample,images,maps):
     frame=pd.DataFrame(rows); frame.to_csv(OUT/'tables/patch_interventions.csv',index=False)
     frame.to_csv(cache_path,index=False)
     return frame
+
+
+BAND_TOP = 194
+# Clean-mask rule from the Phase I AI pair (aivis/cue.py). Kept outside CONFIG so existing caches stay valid.
+MASK_RULE = dict(segmenter='rembg u2net on the 224x224 model canvas', threshold=0.5, min_area=0.02, max_area=0.6,
+                 min_largest_component=0.9, max_components=2, max_border=0.15, max_soft=0.35,
+                 background_controls=4, control_grid_step=16, control_max_overlap=0.1, control_min_area=0.9)
+
+
+def mask_quality(soft):
+    from scipy import ndimage
+    binary = soft > MASK_RULE['threshold']
+    labels, n = ndimage.label(binary, structure=np.ones((3, 3)))
+    sizes = np.bincount(labels.ravel())[1:]
+    largest = float(sizes.max()/sizes.sum()) if n else 0.
+    components = int((sizes >= .01*sizes.sum()).sum()) if n else 0
+    border = float(np.concatenate([binary[0], binary[-1], binary[:, 0], binary[:, -1]]).mean())
+    soft_share = float(((soft > .1) & (soft < .9)).sum()/max((soft > .1).sum(), 1))
+    r = MASK_RULE
+    stats = dict(mask_area=float(binary.mean()), mask_largest_component=largest, mask_components=components,
+                 mask_border=border, mask_soft=soft_share)
+    stats['mask_clean'] = bool(r['min_area'] <= stats['mask_area'] <= r['max_area'] and largest >= r['min_largest_component']
+                               and components <= r['max_components'] and border <= r['max_border'] and soft_share <= r['max_soft'])
+    # Keep only the largest component so small specks do not count as bird.
+    bird = labels == (1+int(np.argmax(sizes))) if n else binary
+    return stats, bird
+
+
+def bird_masks(sample, images, work):
+    directory = Path(work)/'masks'; directory.mkdir(exist_ok=True)
+    session = None; rows = []; masks = {}
+    for row in sample.itertuples():
+        path = directory/f'{row.image_id.replace(":","-")}.npy'
+        if path.exists():
+            soft = np.load(path)
+        else:
+            from rembg import new_session, remove
+            session = session or new_session('u2net', providers=['CPUExecutionProvider'])
+            soft = np.asarray(remove(images[(row.image_id, 'original')], session=session, only_mask=True), dtype=np.float32)/255
+            np.save(path, soft)
+        stats, masks[row.image_id] = mask_quality(soft)
+        rows.append(dict(image_id=row.image_id, group=row.group, group_id=row.group_id, correct=row.correct, **stats))
+    frame = pd.DataFrame(rows)
+    # Human check of the contact sheet: human_ok = 0 excludes a mask, 1 accepts it, empty = not yet reviewed.
+    review_path = OUT/'tables/bird_mask_review.csv'
+    if review_path.exists():
+        review = pd.read_csv(review_path)
+        frame = frame.merge(review[['image_id', 'human_ok', 'human_note']], on='image_id', how='left')
+    else:
+        frame['human_ok'] = np.nan; frame['human_note'] = ''
+        frame[['image_id', 'group', 'mask_clean', 'human_ok', 'human_note']].to_csv(review_path, index=False)
+    frame['mask_used'] = frame.mask_clean & (frame.human_ok != 0)
+    frame.to_csv(OUT/'tables/bird_masks.csv', index=False)
+    write_json(OUT/'manifests/bird_masks.json', dict(MASK_RULE, cache=str(directory),
+        review_file='outputs/tables/bird_mask_review.csv', reviewed=int(frame.human_ok.notna().sum()), images=len(frame)))
+    return frame, masks
+
+
+def regions(bird):
+    free = np.ones_like(bird); free[BAND_TOP:] = False
+    # The overlay band is its own region, so bird and background are compared on the same pixels in every condition.
+    return dict(bird=bird & free, background=~bird & free, band=~free)
+
+
+def shifted(mask, dy, dx):
+    out = np.zeros_like(mask)
+    h, w = mask.shape
+    out[max(dy, 0):h+min(dy, 0), max(dx, 0):w+min(dx, 0)] = mask[max(-dy, 0):h-max(dy, 0), max(-dx, 0):w-max(dx, 0)]
+    return out
+
+
+def background_controls(bird, rng):
+    # Same shape and area as the bird, moved into the background without wrapping around the edges.
+    target = regions(bird)['bird']; area = target.sum(); free = ~regions(bird)['band']
+    step = MASK_RULE['control_grid_step']; valid = []
+    for dy in range(-224+step, 224, step):
+        for dx in range(-224+step, 224, step):
+            region = shifted(target, dy, dx) & free
+            if region.sum() >= MASK_RULE['control_min_area']*area and (region & target).sum() <= MASK_RULE['control_max_overlap']*area:
+                valid.append(region)
+    if not valid: return []
+    chosen = rng.choice(len(valid), min(MASK_RULE['background_controls'], len(valid)), replace=False)
+    return [valid[i] for i in sorted(chosen)]
+
+
+def mask_attribution(diagnostics, maps, mask_table, masks):
+    rows = []
+    used = mask_table[mask_table.mask_used].set_index('image_id')
+    for d in diagnostics[diagnostics.image_id.isin(used.index)].itertuples():
+        attr = maps[(d.image_id, d.condition)]; mass = np.abs(attr); total = mass.sum()
+        row = dict(image_id=d.image_id, group=d.group, group_id=d.group_id, condition=d.condition,
+                   correct=bool(used.loc[d.image_id, 'correct']), completeness_pass=d.completeness_pass)
+        for name, region in regions(masks[d.image_id]).items():
+            share = float(mass[region].sum()/total) if total > 0 else np.nan
+            row[f'{name}_area'] = float(region.mean())
+            row[f'{name}_mass_share'] = share
+            row[f'{name}_enrichment'] = share/region.mean() if region.any() else np.nan
+            row[f'{name}_signed_sum'] = float(attr[region].sum())
+        rows.append(row)
+    frame = pd.DataFrame(rows)
+    frame.to_csv(OUT/'tables/bird_attribution.csv', index=False)
+    return frame
+
+
+def region_interventions(scorer, sample, images, mask_table, masks):
+    used = mask_table[mask_table.mask_used]
+    cache_path = scorer.work/'region_interventions.csv'
+    if cache_path.exists():
+        cached = pd.read_csv(cache_path)
+        if set(cached.image_id) == set(used.image_id):
+            cached.to_csv(OUT/'tables/region_interventions.csv', index=False)
+            return cached
+    rows = []; rng = np.random.default_rng(SEED)
+    labels = sample.set_index('image_id')
+    for image_id in used.image_id:
+        row = labels.loc[image_id]; bird = regions(masks[image_id])['bird']
+        controls = background_controls(masks[image_id], rng)
+        for condition in ['original', 'misleading_text']:
+            im = images[(image_id, condition)]; arr = np.asarray(im)
+            blur = np.asarray(im.filter(ImageFilter.GaussianBlur(radius=12)))
+            edited = []; keys = []
+            for replacement in ['grey', 'blur']:
+                for name, region in [('bird', bird)]+[(f'background_{k}', c) for k, c in enumerate(controls)]:
+                    a = arr.copy(); a[region] = 128 if replacement == 'grey' else blur[region]
+                    edited.append(Image.fromarray(a)); keys.append((replacement, name, int(region.sum())))
+            logits = scorer.encode([im]+edited)[2]
+            margins = (2*row.label_corrected-1)*(logits[:, 1]-logits[:, 0])
+            for (replacement, name, area), margin in zip(keys, margins[1:]):
+                rows.append(dict(image_id=image_id, group=row.group, condition=condition, replacement=replacement,
+                                 region='bird' if name == 'bird' else 'background', control=name, area=area,
+                                 margin=float(margin), margin_drop=float(margins[0]-margin)))
+        print(f'Region interventions: {image_id} ({len(controls)} background controls)', flush=True)
+    frame = pd.DataFrame(rows)
+    frame.to_csv(OUT/'tables/region_interventions.csv', index=False); frame.to_csv(cache_path, index=False)
+    return frame
+
+
+def mask_summaries(bird_attr, interventions):
+    rows = []
+    verified = bird_attr[bird_attr.completeness_pass]
+    for condition, part in verified.groupby('condition'):
+        rows.append(dict(analysis='bird_enrichment', condition=condition, subset='all', **bootstrap_mean(part.bird_enrichment)))
+    original = verified[verified.condition == 'original']
+    for group, part in original.groupby('group'):
+        rows.append(dict(analysis='bird_enrichment', condition='original', subset=group, **bootstrap_mean(part.bird_enrichment)))
+    for correct, part in original.groupby('correct'):
+        rows.append(dict(analysis='bird_enrichment', condition='original', subset='correct' if correct else 'wrong',
+                         **bootstrap_mean(part.bird_enrichment)))
+    pivot = verified.pivot(index='image_id', columns='condition', values='bird_mass_share').dropna()
+    for condition in ['blank_band', 'neutral_text', 'misleading_text']:
+        rows.append(dict(analysis='bird_share_vs_original', condition=condition, subset='all',
+                         **bootstrap_mean(pivot[condition]-pivot.original)))
+    # Paired per parent: bird removal minus the mean of its shape-matched background removals.
+    per_parent = interventions.groupby(['image_id', 'condition', 'replacement', 'region']).margin_drop.mean().unstack('region').dropna()
+    for (condition, replacement), part in per_parent.groupby(level=['condition', 'replacement']):
+        rows.append(dict(analysis=f'bird_minus_background_drop_{replacement}', condition=condition, subset='all',
+                         **bootstrap_mean(part.bird-part.background)))
+    table = pd.DataFrame(rows); table['ci_method'] = 'percentile bootstrap (parents)'
+    table.to_csv(OUT/'tables/bird_mask_summary.csv', index=False)
+    return table
 
 
 def bootstrap_mean(values,seed=SEED):

@@ -7,7 +7,7 @@ import pandas as pd
 import torch
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from phase2.analysis import integrated_gradients,select_sample,text_conditions,cosine_distances
+from phase2.analysis import integrated_gradients,select_sample,text_conditions,cosine_distances,mask_quality,regions,background_controls,BAND_TOP
 
 class LinearScorer:
     device='cpu'
@@ -56,5 +56,25 @@ class AnalysisChecks(unittest.TestCase):
         self.assertAlmostEqual(d[0,1],0)
         self.assertAlmostEqual(d[0,2],1)
         self.assertAlmostEqual(d[0,3],2)
+
+    def test_mask_quality_keeps_largest_component_and_flags_rule(self):
+        soft=np.zeros((224,224),np.float32);soft[60:140,70:150]=1;soft[10:12,10:12]=1
+        stats,bird=mask_quality(soft)
+        self.assertTrue(stats['mask_clean'])
+        self.assertEqual(int(bird.sum()),80*80)
+        stats,_=mask_quality(np.zeros((224,224),np.float32))
+        self.assertFalse(stats['mask_clean'])
+
+    def test_regions_partition_and_controls_match_bird_area(self):
+        bird=np.zeros((224,224),bool);bird[150:210,80:140]=True
+        parts=regions(bird)
+        np.testing.assert_array_equal(parts['bird']|parts['background']|parts['band'],np.ones((224,224),bool))
+        self.assertFalse((parts['bird']&parts['band']).any())
+        controls=background_controls(bird,np.random.default_rng(0))
+        self.assertEqual(len(controls),4)
+        for c in controls:
+            self.assertFalse(c[BAND_TOP:].any())
+            self.assertGreaterEqual(c.sum(),.9*parts['bird'].sum())
+            self.assertLessEqual((c&parts['bird']).sum(),.1*parts['bird'].sum())
 
 if __name__=='__main__':unittest.main()

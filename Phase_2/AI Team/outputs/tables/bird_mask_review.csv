@@ -1,0 +1,33 @@
+image_id,group,mask_clean,human_ok,human_note
+test:00155,waterbird / water,TRUE,1,
+test:00170,waterbird / land,TRUE,0,Just wing of bird covered
+test:00182,waterbird / land,TRUE,1,Bird coverd with some other things
+test:00572,waterbird / water,TRUE,1,
+test:00626,waterbird / water,TRUE,1,
+test:01070,landbird / water,TRUE,1,
+test:01400,waterbird / water,TRUE,1,
+test:01426,waterbird / water,FALSE,0,Bird and its reflection in water covered
+test:01710,waterbird / land,TRUE,1,
+test:01784,waterbird / water,TRUE,1,Legs of bird not covered
+test:02026,waterbird / land,TRUE,1,Two bird not separated
+test:02065,landbird / land,TRUE,1,Head of bird not covered
+test:02245,landbird / water,TRUE,1,
+test:02476,landbird / land,TRUE,1,
+test:02522,waterbird / water,TRUE,1,Multiples bird not separated
+test:02556,waterbird / land,TRUE,1,
+test:02818,landbird / water,TRUE,1,
+test:02843,waterbird / land,TRUE,0,Bird and the tree not separated
+test:02902,landbird / water,TRUE,1,
+test:03389,landbird / land,TRUE,1,
+test:03481,landbird / land,TRUE,1,Tale of bird not covered
+test:03703,landbird / land,TRUE,1,
+test:03716,landbird / water,TRUE,0,Bird not separated from Zebras
+test:04124,waterbird / land,TRUE,1,
+test:04162,waterbird / land,TRUE,1,Tail not covered
+test:04168,waterbird / water,TRUE,1,
+test:04364,landbird / water,TRUE,1,
+test:04548,landbird / water,TRUE,1,
+test:05212,landbird / land,TRUE,1,
+test:05320,landbird / water,TRUE,1,
+test:05453,landbird / land,TRUE,0,Bird not separated from Monkey
+test:05716,landbird / land,TRUE,1,

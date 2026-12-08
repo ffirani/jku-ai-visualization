@@ -86,15 +86,13 @@ Every step is logged in `ai-interactions/phase2/`.
 ## B4. Comparison of the AI-aided and human-only pairs
 **Human-only pair:** Mohamed Ali (k01635875), Rostislav Budarin (k12348049).
 
-TODO: the human-only Phase II results are not in the repository yet (`Phase_2/Manual Team/` contains only an empty README). Fill this in from their notebook. Don't infer it from Phase I.
-
 ### Workflow
 - **AI-aided pair:** template, agent implementation with few check-ins, then a separate review session and an extension (B1).
-- **Human-only pair:** TODO
+- **Human-only pair:** Based on the Phase I question, we brainstormed a list of possible methods and chose two. In the notebook we split each method into small steps (divide and conquer) and worked out how to do each one from the library documentation, which took a lot of time.
 
 ### Visual outputs
 - **AI-aided pair:** PCA maps of the image embeddings, a cosine-distance heatmap, paired text-edit examples, integrated-gradients heatmaps, attribution and completeness summaries, and attribution-vs-occlusion plots (Figures 1-7). The bird-mask contact sheet and bird-attribution figure (8-9) are pending the rerun.
-- **Human-only pair:** TODO
+- **Human-only pair:** Grad-CAM heatmaps for correct and wrong examples, a box plot of the background share of the heat, a nearest-neighbour bar chart, and an example strip of a wrong landbird with its neighbours.
 
 ### Findings
 - **AI-aided pair**:
@@ -102,7 +100,10 @@ TODO: the human-only Phase II results are not in the repository yet (`Phase_2/Ma
   - Misleading text lowers the true-class margin by about 5.4 compared with a blank band, and flips 26 of 32 predictions.
   - Neutral text moves the embedding further than misleading text but flips none, so the size of the move does not explain the decision.
   - High-attribution patches change the score more than random ones.
-- **Human-only pair:** TODO
+- **Human-only pair:**
+  - Landbirds on water: only 45.1% are classified correctly.
+  - Grad-CAM: the correct cases put more heat on the background than the wrong ones (median excess +0.08 vs +0.04), so background focus does not explain the errors.
+  - Nearest neighbours: wrong landbirds have more waterbird neighbours than correct ones (15.6% vs 3.4%), so CLIP places them closer to waterbirds.
 - **Agreement / disagreement:** TODO
 
 # Part C: Across both phases

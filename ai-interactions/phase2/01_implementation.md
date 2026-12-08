@@ -38,6 +38,3 @@ These implementation choices were made within the user's authorization to implem
 - Noninteractive plotting initially produced figure representations without embedded PNGs. Explicit PNG display corrected the saved report.
 - Execution caught a newline-escaping syntax error in the generated discussion cell; it was corrected and all notebook code cells were compiled before the fresh-kernel rerun.
 
-## Remaining human contribution
-
-Students should inspect the visual examples and limitations, confirm any Moodle feedback/extra requirements, provide the independent human-only Phase II findings for comparison, and contribute their actual cross-phase reflection. No comparison or student experience was invented by the agent.

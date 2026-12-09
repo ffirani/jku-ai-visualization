@@ -1,0 +1,68 @@
+CLIP ON WATERBIRDS - PHASE II, AI-ASSISTED PAIR
+Four-minute presentation script
+
+Slide 1 - How AI shaped our visual analysis
+Notebook coverage: Cover
+0:00–0:10 (10 seconds)
+
+Our Phase Two case study uses CLIP on Waterbirds. We show the notebook’s full investigation and how AI supported its visual analysis.
+
+Slide 2 - Questions and a reproducible setup
+Notebook coverage: Sections 1–2
+0:10–0:30 (20 seconds)
+
+We asked whether embeddings carry background information, what visible text changes, and how much evidence lies on the bird. Codex proposed complementary visual analyses. We kept CLIP frozen, fixed the prompts and seeds, and recorded the environment so the work could be reproduced.
+
+Slide 3 - Audit labels before interpreting the model
+Notebook coverage: Section 3
+0:30–0:50 (20 seconds)
+
+We first audited the labels and reproduced the baseline on all five-thousand-seven-hundred-and-ninety-four test images. The background pattern remained clear. We preserved both original and corrected labels. Detailed visual analysis then used two hundred balanced images, with thirty-two for the more expensive experiments.
+
+Slide 4 - Extract internal features and verify the scores
+Notebook coverage: Section 4
+0:50–1:05 (15 seconds)
+
+Next, AI implemented feature extraction. CLIP produces a pooled image representation, projects it into five-hundred-and-twelve dimensions, and compares it with text embeddings. Reconstructed logits matched the direct model output within four millionths.
+
+Slide 5 - AI proposed a map and checked distortion
+Notebook coverage: Section 5
+1:05–1:30 (25 seconds)
+
+The PCA map gives an overview. In the full embedding space, about seventy-six percent of nearest neighbors share the background, compared with about fifty percent after shuffling within bird class. The map preserves only twenty percent of original neighbors. This is evidence of encoded background information, with a clear warning about projection distortion.
+
+Slide 6 - Paired controls changed the interpretation
+Notebook coverage: Section 6
+1:30–1:55 (25 seconds)
+
+For text edits, AI generated paired comparison charts. Hello moves the embedding farther than the misleading word, but flips no predictions. Misleading text flips twenty-six of thirty-two. Comparing both charts prevents us from confusing the amount of representation movement with a decision change. The blank band controls for covering the same pixels.
+
+Slide 7 - Heatmaps made the score evidence visible
+Notebook coverage: Section 7
+1:55–2:25 (30 seconds)
+
+This heatmap shows the score evidence for one image. Red supports the true-class margin and blue opposes it, relative to blur. Across thirty-two images, misleading text receives one point seven four times its area-proportional attribution, compared with zero point nine eight for hello and zero point seven one for a blank band. AI built the maps, which numerical checks and interventions helped validate.
+
+Slide 8 - Test highlighted patches with interventions
+Notebook coverage: Section 8
+2:25–2:45 (20 seconds)
+
+We tested the explanations by replacing equal-area patches. High-attribution patches changed the score more than random patches, with both blur and gray replacement. The plot shows the blur check. For misleading text, the average extra absolute margin change was about one point three.
+
+Slide 9 - Human review added a missing visual analysis
+Notebook coverage: Section 9
+2:45–3:10 (25 seconds)
+
+Review found that the first report lacked bird-region evidence. Claude Code added masks and regional plots. We checked all thirty-two masks and rejected five, including this wing-only mask. The paired plot shows that misleading text reduced the bird’s attribution share by about eight percentage points across the accepted images.
+
+Slide 10 - Findings remain specific to these experiments
+Notebook coverage: Section 10
+3:10–3:30 (20 seconds)
+
+The findings connect background information, bird evidence and text vulnerability. But only twenty-seven masks remained, and only three belonged to misclassified images. That is insufficient to explain errors generally. The maps also depend on the blurred reference. We report these limits alongside the findings.
+
+Slide 11 - What AI contributed to the visualization process
+Notebook coverage: Section 11
+3:30–4:00 (30 seconds)
+
+AI proposed methods and generated visualization code, making a broader investigation feasible. Review gave it direction: we corrected the report format, requested missing regional analysis and rejected bad masks. Method validation also changed the attribution reference. Our lesson is to check generated views against the question and explicit evidence.
